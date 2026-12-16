@@ -24,6 +24,10 @@ bool ksh_exec_prefix(u8* line, int len) {
         cmd_kvi(arg, len - 4);
         return true;
     }
+    if (buf_eq(line, len, "ked")) {
+        cmd_kvi((u8*)"untitled.k", 10);
+        return true;
+    }
     if (buf_starts_with(line, len, "rm ")) {
         let arg = (u8*)((int)line + 3);
         vfs_rm(arg, len - 3);

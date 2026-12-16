@@ -38,6 +38,15 @@ bool ksh_exec_prefix(u8* line, int len) {
         cmd_k_tool(arg, len - 2);
         return true;
     }
+    if (buf_starts_with(line, len, "kpkg ")) {
+        let arg = (u8*)((int)line + 5);
+        cmd_kpkg(arg, len - 5);
+        return true;
+    }
+    if (buf_eq(line, len, "kpkg")) {
+        kpkg_list();
+        return true;
+    }
     if (buf_eq(line, len, "k")) {
         con_puts("usage: k run <file.k> | k lex <file.k>\n");
         return true;
@@ -52,12 +61,16 @@ bool ksh_exec_prefix(u8* line, int len) {
 bool ksh_exec_line(u8* line, int len) {
     if (len == 0) { return false; }
     if (buf_eq(line, len, "help")) { cmd_help(); return false; }
-    if (buf_eq(line, len, "whoami")) { con_puts("root\n"); return false; }
-    if (buf_eq(line, len, "hostname")) { con_puts("kcore\n"); return false; }
+    if (buf_eq(line, len, "whoami")) { con_put_buf(sys_user, sys_ulen); con_putc((u8)10); return false; }
+    if (buf_eq(line, len, "hostname")) { con_put_buf(sys_host, sys_hlen); con_putc((u8)10); return false; }
+    if (buf_eq(line, len, "kinstall")) { cmd_kinstall(); return false; }
     if (buf_eq(line, len, "pwd")) { con_puts("/\n"); return false; }
     if (buf_eq(line, len, "ls")) { vfs_ls(); return false; }
     if (buf_eq(line, len, "clear")) { vga_clear(); return false; }
     if (buf_eq(line, len, "kfetch")) { cmd_kfetch(); return false; }
+    if (buf_eq(line, len, "ps")) { cmd_ps(); return false; }
+    if (buf_eq(line, len, "elftest")) { cmd_elftest(); return false; }
+    if (buf_eq(line, len, "mem")) { cmd_mem(); return false; }
     if (buf_eq(line, len, "uptime")) { cmd_uptime(); return false; }
     if (buf_eq(line, len, "cpuinfo")) { cmd_cpuinfo(); return false; }
     if (buf_eq(line, len, "reboot")) { cmd_reboot(); return true; }
@@ -84,7 +97,10 @@ void ksh_run() {
         if (done) {
             return;
         }
-        con_puts("root@kcore:/# ");
+        con_put_buf(sys_user, sys_ulen);
+        con_putc((u8)64);
+        con_put_buf(sys_host, sys_hlen);
+        con_puts(":/# ");
         let len = ksh_read_line(ksh_line);
         done = ksh_exec_line(ksh_line, len);
     }
@@ -95,7 +111,14 @@ void kmain() {
     cli();
     serial_init();
     vga_clear();
-    vfs_init();
+    pmm_init();
+    vmm_init();
+    arch_gdt_syscall_init();
+    arch_irq_init();
+    kfs_init();
+    sys_load_identity();
+    proc_init();
+    sti();
     ksh_banner();
     ksh_run();
     cmd_poweroff();

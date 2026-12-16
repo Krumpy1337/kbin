@@ -44,7 +44,14 @@ void kfetch_swatch() {
 
 void cmd_kfetch() {
     con_putc((u8)10);
-    kfetch_logo_part("  ##   ##   ", "root@kcore\n");
+    vga_set_color(0x0B);
+    con_puts("  ##   ##   ");
+    vga_set_color(0x0E);
+    con_put_buf(sys_user, sys_ulen);
+    con_putc((u8)64);
+    con_put_buf(sys_host, sys_hlen);
+    con_putc((u8)10);
+    vga_set_color(0x0F);
     kfetch_logo_part("  ##  ##    ", "----------\n");
     kfetch_logo_part("  ## ##     ", "OS: ");
     con_puts("kcore 0.1.0 x86_64\n");
@@ -56,13 +63,21 @@ void cmd_kfetch() {
     con_puts("x86_64 (cpuid leaf ");
     con_put_u64((u64)cpuid_eax((u32)0));
     con_puts(")\n");
-    kfetch_logo_part("  ##   ##   ", "CR0: ");
-    con_put_hex(read_cr0());
+    kfetch_logo_part("  ##   ##   ", "CR3: ");
+    con_put_hex(read_cr3());
     con_putc((u8)10);
-    kfetch_logo_part("            ", "Uptime: ");
-    con_put_u64(rdtsc() / (u64)1000000);
-    con_puts(" M cycles\n");
-    kfetch_logo_part("            ", "RAMFS: ");
+    kfetch_logo_part("            ", "Memory: ");
+    con_put_u64((u64)(pmm_used_frames * 4));
+    con_puts(" / 32768 KiB\n");
+    kfetch_logo_part("            ", "Ticks: ");
+    con_put_u64(pit_ticks);
+    con_puts(" (100Hz)\n");
+    kfetch_logo_part("            ", "FS: ");
+    if (kfs_mounted != 0) {
+        con_puts("kfs (ATA PIO) - ");
+    } else {
+        con_puts("ramfs - ");
+    }
     con_put_u64((u64)kfetch_count_files());
     con_puts(" / 16 files\n");
     kfetch_swatch();

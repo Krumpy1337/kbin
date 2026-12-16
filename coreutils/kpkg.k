@@ -1,152 +1,57 @@
-// KrumpyOS Package Manager: kpkg
-// Package query, manifest validation, dependency resolution, and installation
-
-extern u64 syscall0(u64 num);
-extern u64 syscall1(u64 num, u64 a1);
-extern u64 syscall2(u64 num, u64 a1, u64 a2);
-extern u64 syscall3(u64 num, u64 a1, u64 a2, u64 a3);
-
-struct PackageManifest {
-    char name[32];
-    char version[16];
-    char description[64];
-    int size_kb;
-    int installed;
-};
-
-int k_strlen(char* s) {
-    let len = 0;
-    while (s[len] != (char)0) {
-        len = len + 1;
-    }
-    return len;
+void kpkg_list() {
+    con_puts("available packages:\n");
+    con_puts("  fib      fibonacci calculator (fib.k)\n");
+    con_puts("  bench    loop benchmark (bench.k)\n");
+    con_puts("  sysinfo  cpu & tsc report (sysinfo.k)\n");
 }
 
-void k_print(char* s) {
-    let len = k_strlen(s);
-    syscall2((u64)2, (u64)s, (u64)len);
-}
-
-void k_print_char(char c) {
-    let buf = " ";
-    buf[0] = c;
-    syscall2((u64)2, (u64)buf, (u64)1);
-}
-
-void k_print_dec(u64 value) {
-    if (value == (u64)0) {
-        k_print_char('0');
+void kpkg_install_one(char* fname, char* src) {
+    let nlen = cstr_len(fname);
+    let clen = cstr_len(src);
+    let id = ramfs_alloc_slot((u8*)fname, nlen);
+    if (id < 0) {
+        con_puts("kpkg: filesystem full\n");
         return;
     }
-    let buf = "01234567890123456789";
-    let count = 0;
-    let temp = value;
-    while (temp > (u64)0) {
-        let rem = temp % (u64)10;
-        buf[count] = (char)((u8)'0' + (u8)rem);
-        temp = temp / (u64)10;
-        count = count + 1;
-    }
-    let i = count - 1;
-    while (i >= 0) {
-        k_print_char(buf[i]);
-        i = i - 1;
-    }
+    buf_copy((u8*)((int)ramfs_data + id * 2048), (u8*)src, clen);
+    ramfs_dlen[id] = clen;
+    kfs_sync_slot(id);
+    con_puts("kpkg: installed ");
+    con_puts(fname);
+    con_puts(" (");
+    con_put_u64((u64)clen);
+    con_puts(" B)\n");
 }
 
-void k_strcpy(char* dst, char* src) {
-    let i = 0;
-    while (src[i] != (char)0) {
-        dst[i] = src[i];
-        i = i + 1;
+void cmd_kpkg(u8* args, int len) {
+    if (buf_eq(args, len, "list") || len == 0) {
+        kpkg_list();
+        return;
     }
-    dst[i] = (char)0;
-}
-
-int k_streq(char* a, char* b) {
-    let i = 0;
-    while (a[i] != (char)0 && b[i] != (char)0) {
-        if (a[i] != b[i]) {
-            return 0;
-        }
-        i = i + 1;
-    }
-    return a[i] == (char)0 && b[i] == (char)0;
-}
-
-void kpkg_init_db(struct PackageManifest* db) {
-    k_strcpy((char*)db[0].name, "k-compiler");
-    k_strcpy((char*)db[0].version, "0.1.0");
-    k_strcpy((char*)db[0].description, "Self-hosted K systems language compiler");
-    db[0].size_kb = 128;
-    db[0].installed = 1;
-
-    k_strcpy((char*)db[1].name, "vim-k");
-    k_strcpy((char*)db[1].version, "1.0.0");
-    k_strcpy((char*)db[1].description, "Vim-inspired modal text editor");
-    db[1].size_kb = 64;
-    db[1].installed = 0;
-
-    k_strcpy((char*)db[2].name, "sh");
-    k_strcpy((char*)db[2].version, "0.1.0");
-    k_strcpy((char*)db[2].description, "KrumpyOS command interpreter");
-    db[2].size_kb = 16;
-    db[2].installed = 1;
-}
-
-void kpkg_list(struct PackageManifest* db, int total) {
-    k_print("Installed and Available Packages:\n");
-    let i = 0;
-    while (i < total) {
-        let pkg = &db[i];
-        k_print("  ");
-        k_print((char*)pkg.name);
-        k_print(" @ ");
-        k_print((char*)pkg.version);
-        if (pkg.installed == 1) {
-            k_print(" [installed]");
-        } else {
-            k_print(" [available]");
-        }
-        k_print("\n    ");
-        k_print((char*)pkg.description);
-        k_print(" (");
-        k_print_dec((u64)pkg.size_kb);
-        k_print(" KB)\n");
-        i = i + 1;
-    }
-}
-
-void kpkg_install(struct PackageManifest* db, int total, char* name) {
-    let i = 0;
-    while (i < total) {
-        let pkg = &db[i];
-        if (k_streq((char*)pkg.name, name)) {
-            if (pkg.installed == 1) {
-                k_print("kpkg: package '");
-                k_print(name);
-                k_print("' is already installed.\n");
-                return;
-            }
-            k_print("kpkg: downloading artifact for ");
-            k_print(name);
-            k_print("...");
-            k_print(" verifying SHA256...");
-            k_print(" extracting to /usr/bin/");
-            k_print(name);
-            k_print(" [done]\n");
-            pkg.installed = 1;
+    if (buf_starts_with(args, len, "install ")) {
+        let pkg = (u8*)((int)args + 8);
+        let plen = len - 8;
+        if (buf_eq(pkg, plen, "fib")) {
+            kpkg_install_one("fib.k", "int main() {\n    let a = 0;\n    let b = 1;\n    let i = 0;\n    while (i < 10) {\n        let t = a + b;\n        a = b;\n        b = t;\n        i = i + 1;\n    }\n    print(\"fib(10) = \");\n    print_int(a);\n    print(\"\\n\");\n    return a;\n}\n");
             return;
         }
-        i = i + 1;
+        if (buf_eq(pkg, plen, "bench")) {
+            kpkg_install_one("bench.k", "int main() {\n    let t0 = rdtsc();\n    let i = 0;\n    let s = 0;\n    while (i < 1000) {\n        s = s + i;\n        i = i + 1;\n    }\n    let dt = rdtsc() - t0;\n    print(\"sum=\");\n    print_int(s);\n    print(\" cycles=\");\n    print_int(dt);\n    print(\"\\n\");\n    return 0;\n}\n");
+            return;
+        }
+        if (buf_eq(pkg, plen, "sysinfo")) {
+            kpkg_install_one("sysinfo.k", "int main() {\n    print(\"cpuid=\");\n    print_int(cpuid_eax(0));\n    print(\" tsc=\");\n    print_int(rdtsc());\n    print(\"\\n\");\n    return 0;\n}\n");
+            return;
+        }
+        con_puts("kpkg: unknown package: ");
+        con_put_buf(pkg, plen);
+        con_putc((u8)10);
+        return;
     }
-    k_print("kpkg: error: package '");
-    k_print(name);
-    k_print("' not found in repository.\n");
-}
-
-void kpkg_main() {
-    let db = (struct PackageManifest*)541696;
-    kpkg_init_db(db);
-    kpkg_list(db, 3);
+    if (buf_starts_with(args, len, "remove ")) {
+        let pkg = (u8*)((int)args + 7);
+        vfs_rm(pkg, len - 7);
+        return;
+    }
+    con_puts("usage: kpkg list | kpkg install <pkg> | kpkg remove <file>\n");
 }

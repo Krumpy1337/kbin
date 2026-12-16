@@ -16,6 +16,7 @@ void cmd_help() {
     con_puts("  k lex <file>  tokenize K source\n");
     con_puts("  echo <text>   print text\n");
     con_puts("  clear         clear screen\n");
+    con_puts("  kfetch        system info\n");
     con_puts("  uptime        cpu cycle counter\n");
     con_puts("  cpuinfo       cpuid, cr0, rsp\n");
     con_puts("  reboot        reset machine\n");

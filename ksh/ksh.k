@@ -57,6 +57,7 @@ bool ksh_exec_line(u8* line, int len) {
     if (buf_eq(line, len, "pwd")) { con_puts("/\n"); return false; }
     if (buf_eq(line, len, "ls")) { vfs_ls(); return false; }
     if (buf_eq(line, len, "clear")) { vga_clear(); return false; }
+    if (buf_eq(line, len, "kfetch")) { cmd_kfetch(); return false; }
     if (buf_eq(line, len, "uptime")) { cmd_uptime(); return false; }
     if (buf_eq(line, len, "cpuinfo")) { cmd_cpuinfo(); return false; }
     if (buf_eq(line, len, "reboot")) { cmd_reboot(); return true; }

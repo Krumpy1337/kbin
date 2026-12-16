@@ -1,0 +1,13 @@
+/target/
+/dist/
+/build/
+*.exe
+*.elf
+*.bin
+*.o
+*.s
+.env
+.env.*
+.vscode/
+.DS_Store
+Thumbs.db

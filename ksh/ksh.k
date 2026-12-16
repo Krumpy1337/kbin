@@ -54,7 +54,7 @@ bool ksh_exec_line(u8* line, int len) {
     if (len == 0) { return false; }
     if (buf_eq(line, len, "help")) { cmd_help(); return false; }
     if (buf_eq(line, len, "whoami")) { con_puts("root\n"); return false; }
-    if (buf_eq(line, len, "hostname")) { con_puts("krumpyos\n"); return false; }
+    if (buf_eq(line, len, "hostname")) { con_puts("kcore\n"); return false; }
     if (buf_eq(line, len, "pwd")) { con_puts("/\n"); return false; }
     if (buf_eq(line, len, "ls")) { vfs_ls(); return false; }
     if (buf_eq(line, len, "clear")) { vga_clear(); return false; }
@@ -73,12 +73,7 @@ bool ksh_exec_line(u8* line, int len) {
 }
 
 void ksh_banner() {
-    con_puts("\n");
-    con_puts("=========================================\n");
-    con_puts("  KrumpyOS 0.1.0 (x86_64)  --  ksh\n");
-    con_puts("  Pure-K Kernel | NASA Power-of-10 Clean\n");
-    con_puts("=========================================\n");
-    con_puts("Type 'help' for Unix commands.\n\n");
+    con_puts("kcore 0.1.0 (x86_64)\n\n");
 }
 
 void ksh_run() {
@@ -89,7 +84,7 @@ void ksh_run() {
         if (done) {
             return;
         }
-        con_puts("root@krumpyos:/# ");
+        con_puts("root@kcore:/# ");
         let len = ksh_read_line(ksh_line);
         done = ksh_exec_line(ksh_line, len);
     }

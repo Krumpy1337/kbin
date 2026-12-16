@@ -68,11 +68,11 @@ void kvi_move_up() {
 
 void kvi_render(u8* name, int nlen) {
     vga_clear();
-    con_puts("--- kvi: ");
+    con_puts("vi: ");
     con_put_buf(name, nlen);
-    if (kvi_mode == 0) { con_puts(" [NORMAL] (:w :q :wq) ---\n"); }
-    if (kvi_mode == 1) { con_puts(" [INSERT] (ESC=normal) ---\n"); }
-    if (kvi_mode == 2) { con_puts(" [COMMAND] ---\n"); }
+    if (kvi_mode == 0) { con_puts(" [NORMAL] (:w :q :wq)\n"); }
+    if (kvi_mode == 1) { con_puts(" [INSERT] (ESC)\n"); }
+    if (kvi_mode == 2) { con_puts(" [COMMAND]\n"); }
     let i = 0;
     let steps = 0;
     while (steps < limit_ramfs_bytes()) {
@@ -153,7 +153,7 @@ void cmd_kvi(u8* name, int nlen) {
         buf_copy(kvi_buf, (u8*)((int)ramfs_data + existing * 2048), kvi_len);
     } else {
         kvi_slot = ramfs_alloc_slot(name, nlen);
-        if (kvi_slot < 0) { con_puts("kvi: filesystem full\n"); return; }
+        if (kvi_slot < 0) { con_puts("vi: filesystem full\n"); return; }
         kvi_len = 0;
     }
     kvi_cur = 0;
@@ -165,7 +165,6 @@ void cmd_kvi(u8* name, int nlen) {
         steps = steps + 1;
         if (done) {
             vga_clear();
-            con_puts("kvi closed.\n");
             return;
         }
         kvi_render(name, nlen);

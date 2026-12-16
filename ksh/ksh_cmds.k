@@ -1,29 +1,29 @@
 const QEMU_EXIT_PORT = 0xF4;
 
 void cmd_help() {
-    con_puts("ksh (K Shell) built-in commands:\n");
-    con_puts("  help          Show this help message\n");
-    con_puts("  uname         Print kernel and architecture info\n");
-    con_puts("  whoami        Print current user\n");
-    con_puts("  hostname      Print system hostname\n");
-    con_puts("  pwd           Print working directory\n");
-    con_puts("  ls            List root filesystem entries\n");
-    con_puts("  cat <file>    Display file contents\n");
-    con_puts("  write <file>  Write a file (end with '.' on its own line)\n");
-    con_puts("  vi <file>     Edit a file in kvi (Vim-style modal editor)\n");
-    con_puts("  rm <file>     Remove a file from RAMFS\n");
-    con_puts("  k run <file>  Run a K program inside KrumpyOS\n");
-    con_puts("  k lex <file>  Dump tokens of a K program\n");
-    con_puts("  echo <text>   Print text to console\n");
-    con_puts("  clear         Clear screen\n");
-    con_puts("  uptime        Print CPU cycle counter (rdtsc)\n");
-    con_puts("  cpuinfo       Print CPUID, CR0, and RSP\n");
-    con_puts("  reboot        Reset machine via 8042 controller\n");
-    con_puts("  poweroff      Halt kernel cleanly\n");
+    con_puts("commands:\n");
+    con_puts("  help          show commands\n");
+    con_puts("  uname         kernel info\n");
+    con_puts("  whoami        current user\n");
+    con_puts("  hostname      system hostname\n");
+    con_puts("  pwd           working directory\n");
+    con_puts("  ls            list files\n");
+    con_puts("  cat <file>    print file\n");
+    con_puts("  write <file>  write file (end with '.')\n");
+    con_puts("  vi <file>     edit file\n");
+    con_puts("  rm <file>     remove file\n");
+    con_puts("  k run <file>  run K source\n");
+    con_puts("  k lex <file>  tokenize K source\n");
+    con_puts("  echo <text>   print text\n");
+    con_puts("  clear         clear screen\n");
+    con_puts("  uptime        cpu cycle counter\n");
+    con_puts("  cpuinfo       cpuid, cr0, rsp\n");
+    con_puts("  reboot        reset machine\n");
+    con_puts("  poweroff      halt system\n");
 }
 
 void cmd_uname() {
-    con_puts("KrumpyOS 0.1.0 x86_64 ksh (pure-K NASA Power-of-10 kernel)\n");
+    con_puts("kcore 0.1.0 x86_64\n");
 }
 
 void cmd_cpuinfo() {
@@ -51,7 +51,7 @@ void cmd_clear() {
 }
 
 void cmd_reboot() {
-    con_puts("Rebooting KrumpyOS...\n");
+    con_puts("rebooting...\n");
     outb((u16)0x64, (u8)0xFE);
     hlt();
 }
@@ -124,7 +124,7 @@ void cmd_k_tool(u8* args, int len) {
 }
 
 void cmd_poweroff() {
-    con_puts("KrumpyOS halted.\n");
+    con_puts("halted.\n");
     outb((u16)QEMU_EXIT_PORT, (u8)0x10);
     cli();
     hlt();

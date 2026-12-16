@@ -4,10 +4,10 @@ Userland shell, editor, and utilities for `kcore`, written in [K](https://github
 
 ## Contents
 
-- `ksh/` — interactive shell (`help`, `uname`, `whoami`, `hostname`, `pwd`, `ls`, `cat`, `write`, `vi`, `rm`, `k`, `echo`, `clear`, `uptime`, `cpuinfo`, `reboot`, `poweroff`).
-- `kvi/` — `vi` modal text editor (`NORMAL`, `INSERT`, and `COMMAND` modes: `i`, `a`, `h`/`j`/`k`/`l`, `x`, `ESC`, `:w`, `:q`, `:wq`).
-- `k/` — embedded `/bin/k` lexer and runner (`k lex <file.k>`, `k run <file.k>`).
-- `coreutils/` — standalone utilities (`ls.k`, `cat.k`, `kinit.k`, `kpkg.k`, `sh.k`, `libk.k`).
+- `ksh/` ??? interactive shell (`help`, `uname`, `whoami`, `hostname`, `pwd`, `ls`, `cat`, `write`, `ked`, `rm`, `k`, `echo`, `clear`, `uptime`, `cpuinfo`, `reboot`, `poweroff`).
+- `ked/` ??? `ked` modal text editor (`NORMAL`, `INSERT`, and `COMMAND` modes: `i`, `a`, `h`/`j`/`k`/`l`, `x`, `ESC`, `:w`, `:q`, `:wq`).
+- `k/` ??? embedded `/bin/k` lexer and runner (`k lex <file.k>`, `k run <file.k>`).
+- `coreutils/` ??? standalone utilities (`ls.k`, `cat.k`, `kinit.k`, `kpkg.k`, `sh.k`, `libk.k`).
 
 ## Ecosystem
 

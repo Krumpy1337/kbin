@@ -10,7 +10,7 @@ void cmd_help() {
     con_puts("  ls            list files\n");
     con_puts("  cat <file>    print file\n");
     con_puts("  write <file>  write file (end with '.')\n");
-    con_puts("  vi <file>     edit file\n");
+    con_puts("  ked <file>    edit file\n");
     con_puts("  rm <file>     remove file\n");
     con_puts("  k run <file>  run K source\n");
     con_puts("  k lex <file>  tokenize K source\n");

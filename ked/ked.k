@@ -68,7 +68,7 @@ void kvi_move_up() {
 
 void kvi_render(u8* name, int nlen) {
     vga_clear();
-    con_puts("vi: ");
+    con_puts("ked: ");
     con_put_buf(name, nlen);
     if (kvi_mode == 0) { con_puts(" [NORMAL] (:w :q :wq)\n"); }
     if (kvi_mode == 1) { con_puts(" [INSERT] (ESC)\n"); }

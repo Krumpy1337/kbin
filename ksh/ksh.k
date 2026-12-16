@@ -19,12 +19,7 @@ bool ksh_exec_prefix(u8* line, int len) {
         cmd_write_file(arg, len - 6);
         return true;
     }
-    if (buf_starts_with(line, len, "vi ")) {
-        let arg = (u8*)((int)line + 3);
-        cmd_kvi(arg, len - 3);
-        return true;
-    }
-    if (buf_starts_with(line, len, "kvi ")) {
+    if (buf_starts_with(line, len, "ked ")) {
         let arg = (u8*)((int)line + 4);
         cmd_kvi(arg, len - 4);
         return true;
